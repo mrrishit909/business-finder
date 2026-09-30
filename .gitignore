@@ -1,0 +1,6 @@
+venv/
+cache/
+output/
+*.db
+__pycache__/
+*.csv

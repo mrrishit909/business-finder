@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Building {{ place }}…{% endblock %}
+{% block content %}
+<div class="progress-wrap panel">
+  <h2>Building <span class="muted">{{ place }}</span></h2>
+  <div class="bar"><i id="fill"></i></div>
+  <p id="msg" class="muted"><span class="spinner"></span> starting…</p>
+  <p class="small muted">You can leave this page open. The first build for a
+     city checks thousands of websites and can take a few minutes.</p>
+  <p id="err" style="display:none; color:var(--closed)"></p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const jobId = {{ job_id | tojson }};
+const fill = document.getElementById('fill');
+const msg = document.getElementById('msg');
+const err = document.getElementById('err');
+
+async function poll() {
+  let r;
+  try { r = await fetch(`/api/jobs/${jobId}`); }
+  catch (e) { setTimeout(poll, 2000); return; }
+  const j = await r.json();
+
+  if (j.fraction != null) fill.style.width = (j.fraction * 100).toFixed(0) + '%';
+  msg.innerHTML = j.state === 'running'
+    ? `<span class="spinner"></span> ${j.message || 'working…'}`
+    : j.message || j.state;
+
+  if (j.state === 'done' && j.slug) {
+    fill.style.width = '100%';
+    window.location = `/city/${j.slug}`;
+    return;
+  }
+  if (j.state === 'error') {
+    err.style.display = 'block';
+    err.textContent = 'Build failed: ' + (j.error || 'unknown error');
+    msg.textContent = '';
+    return;
+  }
+  setTimeout(poll, 1500);
+}
+poll();
+</script>
+{% endblock %}

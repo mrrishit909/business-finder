@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{{ summary.city }}, {{ summary.state }} — Business Finder{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; align-items:baseline; gap:14px; flex-wrap:wrap">
+  <h1 style="margin:0">{{ summary.city }}, {{ summary.state }}</h1>
+  <a class="btn ghost small" href="/city/{{ slug }}/download">Download CSV</a>
+  <a class="small muted" href="/">← another city</a>
+</div>
+
+<div class="tiles">
+  <div class="tile"><div class="k">Businesses in city</div><div class="v">{{ "{:,}".format(summary.in_city) }}</div></div>
+  <div class="tile active"><div class="k">Likely active</div><div class="v">{{ "{:,}".format(summary.by_status["likely active"]) }}</div></div>
+  <div class="tile unknown"><div class="k">Unknown</div><div class="v">{{ "{:,}".format(summary.by_status["unknown"]) }}</div></div>
+  <div class="tile closed"><div class="k">Likely closed</div><div class="v">{{ "{:,}".format(summary.by_status["likely closed"]) }}</div></div>
+  <div class="tile"><div class="k">Incl. border area</div><div class="v">{{ "{:,}".format(summary.total) }}</div></div>
+</div>
+
+<div class="tabs">
+  <button data-tab="table" class="on">Table</button>
+  <button data-tab="dash">Dashboard</button>
+  <button data-tab="map">Map</button>
+</div>
+
+<!-- TABLE -->
+<section id="tab-table" class="tab on">
+  <div class="filters">
+    <input type="text" id="f-q" placeholder="Search name / street…" style="min-width:220px">
+    <select id="f-group"><option value="">All categories</option></select>
+    <select id="f-status">
+      <option value="">Any status</option>
+      <option value="likely active">Likely active</option>
+      <option value="unknown">Unknown</option>
+      <option value="likely closed">Likely closed</option>
+    </select>
+    <input type="text" id="f-zip" placeholder="ZIP" style="width:90px">
+    <label class="small muted"><input type="checkbox" id="f-all"> include border area</label>
+    <span class="small muted" id="t-count" style="margin-left:auto"></span>
+  </div>
+  <div class="tablebox">
+    <table>
+      <thead><tr>
+        <th data-sort="name">Name</th>
+        <th data-sort="category">Category</th>
+        <th data-sort="zip">ZIP</th>
+        <th>Address</th>
+        <th>Phone</th>
+        <th data-sort="status">Status</th>
+        <th data-sort="edited">Edited</th>
+      </tr></thead>
+      <tbody id="t-body"></tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <button class="ghost" id="p-prev">‹ Prev</button>
+    <span id="p-info" class="muted"></span>
+    <button class="ghost" id="p-next">Next ›</button>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="tab-dash" class="tab">
+  <div class="grid2">
+    <div class="panel"><h3>Businesses by category</h3><canvas id="c-groups" height="260"></canvas></div>
+    <div class="panel"><h3>Active vs. unknown vs. closed</h3><canvas id="c-status" height="260"></canvas></div>
+  </div>
+  <div class="panel" style="margin-top:16px"><h3>Density by ZIP (businesses per square mile)</h3><canvas id="c-zip" height="220"></canvas></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="panel">
+      <h3>Likely closed</h3>
+      <div class="tablebox"><table class="list-tight"><thead><tr><th>Name</th><th>ZIP</th><th>Why</th></tr></thead><tbody id="d-closed"></tbody></table></div>
+    </div>
+    <div class="panel">
+      <h3>Least recently updated on the map</h3>
+      <div class="tablebox"><table class="list-tight"><thead><tr><th>Name</th><th>ZIP</th><th>Last edit</th></tr></thead><tbody id="d-stale"></tbody></table></div>
+    </div>
+  </div>
+  <p class="note">Density uses US Census land area per ZIP. Per-resident figures
+     would need Census population data — a good next addition.</p>
+</section>
+
+<!-- MAP -->
+<section id="tab-map" class="tab">
+  <div id="map"></div>
+  <div class="legend">
+    <span><i style="background:#1a7f4b"></i>likely active</span>
+    <span><i style="background:#c99a06"></i>unknown</span>
+    <span><i style="background:#b3261e"></i>likely closed</span>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script>window.CITY_SLUG = {{ slug | tojson }};</script>
+<script src="/static/app.js"></script>
+{% endblock %}

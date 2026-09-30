@@ -1,0 +1,40 @@
+# Brands that have closed all (or nearly all) their US stores.
+# If a business name matches one of these, Step 5 calls it "likely closed".
+# One name per line. Lines starting with # are ignored. Matching ignores
+# capital letters and punctuation, and matches if the name STARTS WITH the entry.
+#
+# Add your own as you spot stale listings. Keep it to brands that are really
+# gone - a brand that still has some open stores will cause false alarms.
+
+SunTrust
+Wachovia
+Washington Mutual
+WaMu
+Blockbuster
+RadioShack
+Radio Shack
+Circuit City
+CompUSA
+Toys R Us
+Babies R Us
+Sports Authority
+Pier 1
+Pier 1 Imports
+Borders
+Sam Goody
+Hollywood Video
+Stein Mart
+Modell's
+Modells
+Lord & Taylor
+Fry's Electronics
+Art Van
+A.C. Moore
+AC Moore
+Tuesday Morning
+Bed Bath & Beyond
+Party City
+99 Cents Only
+Conn's
+Z Gallerie
+Papyrus
